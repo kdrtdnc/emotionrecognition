@@ -3,7 +3,7 @@ __pycache__/
 *.pyc
 *.pyo
 *.pyd
-*.h5
+# *.h5  ← bunu yorum satırı yap (önünde # olsun), yoksa modeller gitmez
 venv/
 
 # Node.js
