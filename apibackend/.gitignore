@@ -1,0 +1,12 @@
+# Sanal ortam
+venv/
+
+# Model dosyaları
+*.h5
+
+# Ses dosyaları
+*.wav
+
+# Derleme ve cache klasörleri
+__pycache__/
+*.pyc
