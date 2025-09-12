@@ -1,0 +1,126 @@
+/* Genel Ayarlar */
+body, html {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', sans-serif;
+  background: #001e3b;
+}
+
+.container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Logo Banner */
+.logo-banner {
+  position: fixed;   /* Sayfa kaydırılsa bile sabit kalsın */
+  top: 10px;         /* Üstten boşluk */
+  left: 10px;        /* Solda konum */
+  width: 300px;      /* İstediğin boyutu buradan ayarlayabilirsin */
+  height: auto;
+  z-index: 1000;     /* Diğer içeriklerin üstünde */
+}
+
+.logo-large {
+  width: 100%;
+  height: auto;
+  object-fit: contain; 
+  display: block;
+}
+
+
+/* Hero */
+.hero {
+  width: 90%;
+  max-width: 700px;
+  margin-top: 20px;
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+  text-align: center;
+  color: #fff;
+}
+
+.hero h1 {
+  margin-top: 0;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.hero p {
+  margin: 15px 0 25px 0;
+  font-size: 16px;
+  color: #fdfbfb;
+}
+
+/* Butonlar */
+.buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.yellow-btn {
+  background: #ffd700;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 10px;
+  font-size: 15px;
+
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  color: black
+}
+
+.yellow-btn:hover {
+  background: #ffc107;
+  transform: translateY(-2px);
+}
+
+/* Dosya ismi */
+.file-name {
+  margin-bottom: 15px;
+  font-size: 14px;
+  color: #000000;
+}
+
+/* Emojiler */
+.emojis {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 25px;
+  font-size: 20px;
+}
+
+.emojis div {
+  background: rgba(255,255,255,0.15);
+  padding: 8px 12px;
+  border-radius: 12px;
+  cursor: default;
+  transition: all 0.2s ease;
+}
+
+.emojis div:hover {
+  background: rgba(255,255,255,0.3);
+}
+
+/* Grafik */
+.chart-wrapper {
+  width: 100%;
+  max-width: 700px;
+  height: 400px;
+  margin-top: 30px;
+  background: rgba(255,255,255,0.1);
+  padding: 15px;
+  border-radius: 16px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
