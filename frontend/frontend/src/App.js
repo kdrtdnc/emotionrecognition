@@ -9,16 +9,23 @@ import {
   CartesianGrid,
   ResponsiveContainer
 } from "recharts";
-import turkcellLogo from "./turkcell-logo.png";
+import turkcellLogo from './turkcell-logo.png';
 import "./styles.css";
 
 export default function App() {
   const [file, setFile] = useState(null);
   const [results, setResults] = useState([]);
-  const [currentEmotion, setCurrentEmotion] = useState(null);
+  const [currentEmotion, setCurrentEmotion] = useState("Mutlu");
   const [listening, setListening] = useState(false);
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
+  const [chartData, setChartData] = useState([
+    { name: "CNN", value: 85, label: "CNN Model" },
+    { name: "LSTM", value: 78, label: "LSTM Model" },
+    { name: "GRU", value: 82, label: "GRU Model" },
+    { name: "CNN+LSTM", value: 90, label: "CNN+LSTM Model" },
+    { name: "CNN+GRU", value: 88, label: "CNN+GRU Model" }
+  ]);
 
   const [speechText, setSpeechText] = useState("");
   const [listeningSpeech, setListeningSpeech] = useState(false);
@@ -140,13 +147,13 @@ export default function App() {
     recognition.start();
   };
 
-  const chartData = Array.isArray(results)
+  const dynamicChartData = Array.isArray(results)
     ? results.map((r) => ({
         name: r.model,
         value: r.confidence * 100,
         label: r.prediction
       }))
-    : [];
+    : chartData;
 
   const emojis = [
   { label: "Kızgın", icon: "😡" },
@@ -163,7 +170,8 @@ export default function App() {
   return (
     <div className="container">
       <div className="logo-banner">
-        <img src={turkcellLogo} alt="Turkcell Logo" className="logo-large" />
+        <img src={turkcellLogo} alt="Turkcell Logo" className="turkcell-logo-img" />
+        <div className="logo-text">Duygu Analizi</div>
       </div>
 
       <div className="hero">
@@ -205,10 +213,10 @@ export default function App() {
           ))}
         </div>
 
-        {chartData.length > 0 && (
+        {dynamicChartData.length > 0 && (
           <div className="chart-wrapper">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+              <BarChart data={dynamicChartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="name" />
                 <YAxis domain={[0, 100]} unit="%" />
