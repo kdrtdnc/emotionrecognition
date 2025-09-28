@@ -1,0 +1,280 @@
+/* Turkcell Kurumsal Tasarım */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #003366 0%, #004d99 100%);
+  min-height: 100vh;
+  color: #333;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.logo-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 30px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 20px;
+  border-radius: 15px;
+  backdrop-filter: blur(10px);
+}
+
+.turkcell-logo-img {
+  height: 60px;
+  margin-right: 20px;
+}
+
+.logo-text {
+  font-size: 28px;
+  font-weight: bold;
+  color: #FFD700;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.hero {
+  background: rgba(255, 255, 255, 0.95);
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+.hero h1 {
+  color: #003366;
+  font-size: 2.5rem;
+  margin-bottom: 20px;
+  font-weight: 700;
+}
+
+.hero p {
+  color: #666;
+  font-size: 1.2rem;
+  margin-bottom: 30px;
+}
+
+.buttons {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+
+.yellow-btn {
+  background: #FFD700;
+  color: #003366;
+  border: none;
+  padding: 15px 25px;
+  border-radius: 50px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+}
+
+.yellow-btn:hover {
+  background: #ffed4e;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+}
+
+.file-name {
+  color: #003366;
+  font-weight: bold;
+  margin: 20px 0;
+  padding: 10px;
+  background: #f0f8ff;
+  border-radius: 10px;
+  border-left: 4px solid #FFD700;
+}
+
+.emojis {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin: 30px 0;
+  flex-wrap: wrap;
+}
+
+.emojis > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 15px;
+  min-width: 100px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.emojis > div:hover {
+  background: #e9ecef;
+  transform: scale(1.05);
+}
+
+.emojis > div > div:first-child {
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+
+.emojis > div > div:last-child {
+  font-size: 14px;
+  font-weight: bold;
+  color: #003366;
+}
+
+.chart-wrapper {
+  height: 300px;
+  margin: 30px 0;
+  background: #f8f9fa;
+  border-radius: 15px;
+  padding: 20px;
+}
+
+.packages-section {
+  margin-top: 40px;
+  text-align: left;
+}
+
+.packages-section h2 {
+  text-align: center;
+  margin-bottom: 30px;
+  font-size: 2rem;
+}
+
+.packages-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.package-card {
+  background: white;
+  border-radius: 15px;
+  padding: 25px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  position: relative;
+  border: 2px solid transparent;
+}
+
+.package-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+  border-color: #FFD700;
+}
+
+.package-badge {
+  position: absolute;
+  top: -10px;
+  right: 20px;
+  background: #FFD700;
+  color: #003366;
+  padding: 5px 15px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.package-title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #003366;
+  margin-bottom: 10px;
+}
+
+.package-price {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #FFD700;
+  margin-bottom: 15px;
+}
+
+.package-desc {
+  color: #666;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.package-cta {
+  width: 100%;
+  background: #003366;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 25px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.package-cta:hover {
+  background: #004d99;
+  transform: scale(1.02);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .hero {
+    padding: 20px;
+  }
+  
+  .hero h1 {
+    font-size: 2rem;
+  }
+  
+  .buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .yellow-btn {
+    width: 100%;
+    max-width: 300px;
+  }
+  
+  .emojis {
+    gap: 10px;
+  }
+  
+  .emojis > div {
+    min-width: 80px;
+    padding: 10px;
+  }
+  
+  .packages-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 10px;
+  }
+  
+  .logo-text {
+    font-size: 20px;
+  }
+  
+  .hero h1 {
+    font-size: 1.5rem;
+  }
+  
+  .hero p {
+    font-size: 1rem;
+  }
+}

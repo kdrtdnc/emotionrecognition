@@ -16,15 +16,15 @@ export default function App() {
   const [file, setFile] = useState(null);
   const [results, setResults] = useState([]);
   const [currentEmotion, setCurrentEmotion] = useState("Mutlu");
+  const [packageRotation, setPackageRotation] = useState(0);
+  const [emotionRotation, setEmotionRotation] = useState({});
   const [listening, setListening] = useState(false);
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
   const [chartData, setChartData] = useState([
-    { name: "CNN", value: 85, label: "CNN Model" },
-    { name: "LSTM", value: 78, label: "LSTM Model" },
-    { name: "GRU", value: 82, label: "GRU Model" },
+  ,
     { name: "CNN+LSTM", value: 90, label: "CNN+LSTM Model" },
-    { name: "CNN+GRU", value: 88, label: "CNN+GRU Model" }
+    
   ]);
 
   const [speechText, setSpeechText] = useState("");
@@ -48,16 +48,29 @@ export default function App() {
 
       mediaRecorder.onstop = async () => {
         if (!audioChunksRef.current.length) return;
-        const audioBlob = new Blob(audioChunksRef.current, { type: "audio/wav" });
+        const audioBlob = new Blob(audioChunksRef.current, { type: "audio/webm" });
         const formData = new FormData();
         formData.append("file", audioBlob, "live_audio.wav");
 
         try {
-          const res = await axios.post("http://127.0.0.1:8000/upload_audio", formData, {
-            headers: { "Content-Type": "multipart/form-data" }
-          });
+        const res = await axios.post(`http://127.0.0.1:8000/predict`, formData, {
+        headers: { "Content-Type": "multipart/form-data" }
+        });
 
-          const newResults = res.data.results || [];
+
+          const api = res.data || {};
+          const toTr = {
+            neutral: "Nötr",
+            calm: "Nötr",
+            happy: "Mutlu",
+            sad: "Üzgün",
+            angry: "Kızgın",
+            fear: "Korkmuş",
+            disgust: "Tiksinmiş",
+            surprise: "Şaşkın"
+          };
+          const predTr = api.prediction ? (toTr[api.prediction] || api.prediction) : null;
+          const newResults = api.prediction ? [{ model: 'CNN_LSTM', prediction: predTr, confidence: api.confidence || 0 }] : [];
           setResults(newResults);
 
           if (newResults.length) {
@@ -65,9 +78,15 @@ export default function App() {
               (a, b) => (a.confidence > b.confidence ? a : b),
               { confidence: 0 }
             );
-            setCurrentEmotion(top.prediction);
+            const nextEmotion = top.prediction || predTr || null;
+            setCurrentEmotion(nextEmotion);
+            setEmotionRotation((r) => ({ ...r, [nextEmotion]: ((r[nextEmotion] || 0) + 1) }));
           } else {
-            setCurrentEmotion(null);
+            const nextEmotion = predTr || null;
+            setCurrentEmotion(nextEmotion);
+            if (nextEmotion) {
+              setEmotionRotation((r) => ({ ...r, [nextEmotion]: ((r[nextEmotion] || 0) + 1) }));
+            }
           }
         } catch (err) {
           console.error(err);
@@ -93,11 +112,23 @@ export default function App() {
     formData.append("file", selectedFile);
 
     try {
-      const res = await axios.post("http://127.0.0.1:8000/upload_audio", formData, {
+      const res = await axios.post(`http://127.0.0.1:8000/predict` , formData, {
         headers: { "Content-Type": "multipart/form-data" }
       });
 
-      const newResults = res.data.results || [];
+      const api = res.data || {};
+      const toTr = {
+        neutral: "Nötr",
+        calm: "Nötr",
+        happy: "Mutlu",
+        sad: "Üzgün",
+        angry: "Kızgın",
+        fear: "Korkmuş",
+        disgust: "Tiksinmiş",
+        surprise: "Şaşkın"
+      };
+      const predTr = api.prediction ? (toTr[api.prediction] || api.prediction) : null;
+      const newResults = api.prediction ? [{ model: 'CNN_LSTM', prediction: predTr, confidence: api.confidence || 0 }] : [];
       setResults(newResults);
 
       if (newResults.length) {
@@ -105,9 +136,15 @@ export default function App() {
           (a, b) => (a.confidence > b.confidence ? a : b),
           { confidence: 0 }
         );
-        setCurrentEmotion(top.prediction);
+        const nextEmotion = top.prediction || predTr || null;
+        setCurrentEmotion(nextEmotion);
+        setEmotionRotation((r) => ({ ...r, [nextEmotion]: ((r[nextEmotion] || 0) + 1) }));
       } else {
-        setCurrentEmotion(null);
+        const nextEmotion = predTr || null;
+        setCurrentEmotion(nextEmotion);
+        if (nextEmotion) {
+          setEmotionRotation((r) => ({ ...r, [nextEmotion]: ((r[nextEmotion] || 0) + 1) }));
+        }
       }
     } catch (err) {
       console.error(err);
@@ -213,7 +250,8 @@ export default function App() {
           ))}
         </div>
 
-        {dynamicChartData.length > 0 && (
+        {/* Grafiği tek model olduğunda gizle */}
+        {dynamicChartData.length > 1 && (
           <div className="chart-wrapper">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={dynamicChartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
@@ -233,34 +271,54 @@ export default function App() {
         )}
 
         {currentEmotion && (
-          <div className="paketler">
-            <h2>Size Önerilen Turkcell Paketleri</h2>
-            <ul>
-              {currentEmotion === "Mutlu" && (
-                <>
-                  <li><strong>Platinum Plus</strong> – 499 TL <br /> Limitsiz internet + 100 GB yurtdışı</li>
-                  <li><strong>Mega İnternet</strong> – 299 TL <br /> 50 GB internet + sınırsız sosyal medya</li>
-                </>
-              )}
-              {currentEmotion === "Üzgün" && (
-                <>
-                  <li><strong>Ekonomik Paket</strong> – 99 TL <br /> 5 GB internet + 500 dakika</li>
-                  <li><strong>Mini Tarif</strong> – 59 TL <br /> 2 GB internet + 250 dakika</li>
-                </>
-              )}
-              {currentEmotion === "Kızgın" && (
-                <>
-                  <li><strong>Orta Yol</strong> – 199 TL <br /> 15 GB internet + sınırsız konuşma</li>
-                  <li><strong>Standart Paket</strong> – 149 TL <br /> 10 GB internet + 1000 dakika</li>
-                </>
-              )}
-              {currentEmotion === "Yorgun" && (
-                <>
-                  <li><strong>Gece Kuşu</strong> – 139 TL <br /> Gece 00-06 arası sınırsız internet</li>
-                  <li><strong>Uyum Paketi</strong> – 179 TL <br /> Gün boyu limitsiz internet</li>
-                </>
-              )}
-            </ul>
+          <div className="packages-section">
+            <h2 style={{color:'#003366'}}>Size Önerilen Turkcell Paketleri</h2>
+            {(() => {
+              const cardsMap = {
+                "Mutlu": [
+                  { title: "GNÇ 10GB", price: "129 TL", desc: "Gençlere özel 10GB internet", badge: "Gençlere Özel" },
+                  { title: "Eğlence Paketi", price: "149 TL", desc: "Müzik & TV platformlarında sınırsız", badge: "Eğlence" },
+                  { title: "Sosyal Medya 10GB", price: "99 TL", desc: "Instagram/TikTok 10GB", badge: "Sosyal" }
+                ],
+                "Üzgün": [
+                  { title: "Hediye 5GB", price: "0 TL", desc: "Sevdiklerine 5GB hediye et", badge: "Hediye" },
+                  { title: "Sohbet Paketi", price: "79 TL", desc: "Sınırsız konuşma + 2GB internet", badge: "Sohbet" },
+                  { title: "Video Paketi", price: "89 TL", desc: "YouTube/TV sınırsız", badge: "Video" }
+                ],
+                "Sinirli": [
+                  { title: "Rahatlatıcı Müzik Paketi", price: "59 TL", desc: "Müzik platformlarında sınırsız", badge: "Müzik" },
+                  { title: "Limitsiz Sosyal Medya", price: "169 TL", desc: "Sosyal medyada sınırsız internet", badge: "Sosyal" },
+                  { title: "Oyun 10GB", price: "119 TL", desc: "Mobil oyunlar için 10GB", badge: "Oyun" }
+                ],
+                "Kızgın": [
+                  { title: "Rahatlatıcı Müzik Paketi", price: "59 TL", desc: "Müzik platformlarında sınırsız", badge: "Müzik" },
+                  { title: "Limitsiz Sosyal Medya", price: "169 TL", desc: "Sosyal medyada sınırsız internet", badge: "Sosyal" },
+                  { title: "Oyun 10GB", price: "119 TL", desc: "Mobil oyunlar için 10GB", badge: "Oyun" }
+                ],
+                "Nötr": [
+                  { title: "Standart Paket", price: "129 TL", desc: "10GB internet + 500 dakika", badge: "Standart" },
+                  { title: "Günlük 1GB", price: "9 TL", desc: "İhtiyacın kadar günlük internet", badge: "Günlük" },
+                  { title: "Haftalık 5GB", price: "39 TL", desc: "Haftalık 5GB internet", badge: "Haftalık" }
+                ]
+              };
+              const list = cardsMap[currentEmotion] || [];
+              const rot = emotionRotation[currentEmotion] || 0;
+              const rotateBy = list.length ? (rot % list.length) : 0;
+              const cards = list.length ? [...list.slice(rotateBy), ...list.slice(0, rotateBy)].slice(0, 2) : [];
+              return (
+                <div className="packages-grid">
+                  {cards.map((c) => (
+                    <div key={c.title} className="package-card">
+                      <div className="package-badge">{c.badge}</div>
+                      <div className="package-title">{c.title}</div>
+                      <div className="package-price">{c.price}</div>
+                      <div className="package-desc">{c.desc}</div>
+                      <button className="package-cta">Hemen İncele</button>
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
           </div>
         )}
 
@@ -292,6 +350,70 @@ export default function App() {
             border-width: 15px 15px 0;
             border-style: solid;
             border-color: #f1f1f1 transparent transparent transparent;
+          }
+          /* Turkcell Kurumsal Paket Tasarımı */
+          .packages-section {
+            margin-top: 28px;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 20px;
+          }
+          .packages-grid {
+            margin-top: 12px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+          }
+          .package-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+            transition: transform .15s ease, box-shadow .15s ease;
+          }
+          .package-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.08);
+          }
+          .package-badge {
+            display: inline-block;
+            background: #FFD700;
+            color: #003366;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 6px 10px;
+            border-radius: 999px;
+          }
+          .package-title {
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #003366;
+          }
+          .package-price {
+            margin-top: 6px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #003366;
+          }
+          .package-desc {
+            margin-top: 6px;
+            font-size: 14px;
+            color: #334155;
+          }
+          .package-cta {
+            margin-top: 12px;
+            background: #003366;
+            color: #ffffff;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+          }
+          .package-cta:hover {
+            background: #00264d;
           }
         `}</style>
       </div>
